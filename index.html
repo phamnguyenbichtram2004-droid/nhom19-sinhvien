@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quản Lý Sinh Viên</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:linear-gradient(120deg,#89f7fe,#66a6ff);
+padding:30px;
+min-height:100vh
+}
+
+.main{
+display:flex;
+gap:25px
+}
+
+.left{width:35%}
+.right{width:65%}
+
+.card{
+background:white;
+padding:25px;
+margin-bottom:20px;
+border-radius:14px;
+box-shadow:0 10px 25px rgba(0,0,0,.15);
+transition:.3s
+}
+
+.card:hover{
+transform:translateY(-3px)
+}
+
+h2{
+margin-bottom:15px;
+color:#333
+}
+
+table{
+width:100%;
+border-collapse:collapse
+}
+
+th{
+background:#4f7cff;
+color:white
+}
+
+th,td{
+padding:10px;
+border:1px solid #eee;
+text-align:center
+}
+
+tbody tr:nth-child(even){
+background:#f7f9ff
+}
+
+tbody tr:hover{
+background:#e8efff;
+cursor:pointer
+}
+
+input{
+width:100%;
+padding:10px;
+margin-bottom:12px;
+border-radius:8px;
+border:1px solid #ccc;
+outline:none;
+transition:.2s
+}
+
+input:focus{
+border-color:#4f7cff;
+box-shadow:0 0 5px #4f7cff
+}
+
+button{
+border:none;
+padding:10px 15px;
+border-radius:10px;
+cursor:pointer;
+color:white;
+margin-right:6px;
+transition:.2s
+}
+
+.add{
+background:linear-gradient(45deg,#43e97b,#38f9d7)
+}
+
+.update{
+background:linear-gradient(45deg,#4facfe,#00f2fe)
+}
+
+.delete{
+background:linear-gradient(45deg,#fa709a,#fee140)
+}
+
+button:hover{
+opacity:.8;
+transform:scale(1.05)
+}
+
+img{
+border-radius:50%;
+border:2px solid #4f7cff
+}
+
+.group td{
+background:#f0f4ff
+}
+
+.footer{
+text-align:center;
+margin-top:20px;
+color:white;
+opacity:.8
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="main">
+
+<!-- LEFT -->
+<div class="left">
+
+<div class="card">
+<h2>➕ Thêm / Sửa Sinh Viên</h2>
+
+<input id="txtName" placeholder="Tên sinh viên">
+<input id="txtAvatar" placeholder="Link avatar">
+<input id="txtPhone" placeholder="Số điện thoại">
+
+<button class="add" onclick="add()">
+<i class="fa fa-plus"></i> Thêm
+</button>
+
+<button class="update" onclick="update()">
+<i class="fa fa-pen"></i> Sửa
+</button>
+
+</div>
+
+<div class="card">
+<h2>👥 Thông Tin Nhóm 19</h2>
+
+<table class="group">
+<tr>
+<th>STT</th>
+<th>MSSV</th>
+<th>Họ và tên</th>
+<th>Lớp</th>
+</tr>
+
+<tr>
+<td>1</td>
+<td>DH52201893</td>
+<td>Phan Phước Tài</td>
+<td>D22_TH13</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>DH52201116</td>
+<td>Lê Công Nguyên</td>
+<td>D22_TH14</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>DH52201619</td>
+<td>Lê Hữu Trí</td>
+<td>D22_TH15</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>LT05250013</td>
+<td>Lê Nguyễn Cường Thịnh</td>
+<td>L25_TH01</td>
+</tr>
+
+<tr>
+<td>5</td>
+<td>LT05250014</td>
+<td>Hồ Đắc Toàn</td>
+<td>L25_TH01</td>
+</tr>
+
+<tr>
+<td>6</td>
+<td>DH52201355</td>
+<td>Huỳnh Minh Sang</td>
+<td>D22_TH09</td>
+</tr>
+
+</table>
+
+
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+<div class="card">
+<h2>📋 Danh Sách Sinh Viên</h2>
+
+<button class="delete" style="margin-bottom:10px" onclick="removeAll()">
+<i class="fa fa-trash"></i> Xoá tất cả
+</button>
+
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Tên</th>
+<th>Avatar</th>
+<th>Phone</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="list"></tbody>
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+CRUD Sinh Viên – Nhóm 19
+</div>
+
+<script>
+
+const API="https://698592dc6964f10bf253a2dd.mockapi.io/api/sinhvien";
+
+let selectedId=null;
+
+function load(){
+fetch(API)
+.then(r=>r.json())
+.then(data=>{
+let html="";
+data.forEach(s=>{
+html+=`
+<tr onclick="select('${s.id}','${s.name}','${s.avatar}','${s.phone}')">
+<td>${s.id}</td>
+<td>${s.name}</td>
+<td><img src="${s.avatar}" width="40"></td>
+<td>${s.phone}</td>
+<td>
+<button class="delete" onclick="remove(event,'${s.id}')">
+<i class="fa fa-trash"></i>
+</button>
+</td>
+</tr>
+`
+});
+list.innerHTML=html;
+});
+}
+
+load();
+
+function add(){
+fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:txtName.value,
+avatar:txtAvatar.value,
+phone:txtPhone.value
+})
+}).then(()=>{
+clear();
+load();
+})
+}
+
+function select(id,n,a,p){
+selectedId=id;
+txtName.value=n;
+txtAvatar.value=a;
+txtPhone.value=p;
+}
+
+function update(){
+if(!selectedId){
+alert("Chọn sinh viên cần sửa!");
+return;
+}
+
+fetch(API+"/"+selectedId,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:txtName.value,
+avatar:txtAvatar.value,
+phone:txtPhone.value
+})
+}).then(()=>{
+clear();
+load();
+})
+}
+
+function remove(e,id){
+e.stopPropagation();
+if(confirm("Bạn có muốn xoá sinh viên này không?")){
+fetch(API+"/"+id,{method:"DELETE"}).then(()=>load())
+}
+}
+
+function clear(){
+selectedId=null;
+txtName.value="";
+txtAvatar.value="";
+txtPhone.value="";
+}
+function removeAll(){
+
+if(confirm("Bạn có chắc muốn xoá TẤT CẢ sinh viên không?")){
+
+fetch(API)
+.then(r=>r.json())
+.then(data=>{
+
+data.forEach(s=>{
+fetch(API+"/"+s.id,{
+method:"DELETE"
+});
+});
+
+setTimeout(()=>load(),800);
+
+});
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
